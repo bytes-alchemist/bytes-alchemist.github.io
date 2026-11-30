@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1F2233">
+    <meta name="description" content="Grout Bhar Denge is a free browser game from India. Play a mistri who fixes a bathroom, a broken heart and a black hole the same way: with grout. No download.">
+    <link rel="canonical" href="https://bytes-alchemist.github.io/">
+    <meta name="google-adsense-account" content="ca-pub-7131811919219264">
+    <title>Grout Bhar Denge: a free browser game about a mistri and his grout</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+      /* This is the site's home page until the game starts; then the game takes the whole screen (html.game). */
+      #stage, #sitelinks { display: none; }
+      html.game, html.game body { margin: 0; height: 100%; background: #1F2233; overflow: hidden; overscroll-behavior: none; }
+      html.game body { font: 16px/normal -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      html.game #site { display: none; }
+      html.game #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+               background: repeating-linear-gradient(45deg, #23263a 0 22px, #1F2233 22px 44px); }
+      #frame { position: relative; height: 100%; height: 100dvh; aspect-ratio: 9 / 16; max-width: 100%; background: #7FB8C4; box-shadow: 0 0 60px rgba(0,0,0,.5); }
+      @media (max-aspect-ratio: 3/4) { #frame { width: 100%; aspect-ratio: auto; box-shadow: none; } }
+      #unity-canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+                background: #1F2233; color: #fff; text-align: center; transition: opacity .4s; }
+      #logo { font-size: clamp(34px, 9vmin, 64px); font-weight: 700; line-height: 1.05; color: #F28C28; text-shadow: 4px 4px 0 #000; letter-spacing: 1px; }
+      #loader p { margin: 0; opacity: .75; font-size: 16px; }
+      #bar { width: 62%; height: 18px; border-radius: 9px; background: rgba(255,255,255,.15); overflow: hidden; }
+      #fill { width: 0; height: 100%; background: #FFC93C; border-radius: 9px; transition: width .2s; }
+      #error { display: none; max-width: 80%; color: #FFB4B4; font-size: 15px; }
+      #testad { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+                background: rgba(12,13,20,.94); color: #fff; text-align: center; padding: 0 8%; }
+      #testad .tag { font-size: 13px; letter-spacing: 3px; padding: 4px 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; }
+      #testad h2 { margin: 0; font-size: clamp(24px, 6vmin, 40px); color: #FFC93C; }
+      #testad p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.4; }
+      #testad button { font: inherit; font-size: 18px; font-weight: 700; padding: 14px 28px; border: 0; border-radius: 12px; background: #3BA55C; color: #fff; }
+      #testad button.skip { background: #5b6070; }
+      /* Site links in the game: shown while loading, and beside the frame on a wide screen. Never over the game on a phone, where the title page has its own. */
+      html.game #sitelinks { display: block; position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(4px, env(safe-area-inset-bottom)); z-index: 6; font-size: 13px; }
+      #sitelinks a { display: inline-block; padding: 8px 0; color: #fff; opacity: .6; margin-right: 14px; text-decoration: none; }
+      #sitelinks a:hover { opacity: 1; text-decoration: underline; }
+      html.game body.playing #sitelinks { display: none; }
+      @media (min-aspect-ratio: 4/3) and (min-width: 900px) { html.game body.playing #sitelinks { display: block; } }
+    </style>
+    <script>
+      // The page opens as the site's home page. The game starts at once when the address asks for it: #play (the Play button and
+      // every "Play now" link), or a flag the game itself reads (self-test, debug) or the test-ad flag.
+      var PLAY = location.hash === "#play" || /[?&](?:smoke|debug)=1/.test(location.href) || /[?&]ads=test(&|$)/.test(location.search);
+      var GAME_VIEWPORT = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover";
+      if (PLAY) { document.documentElement.className = "game"; document.querySelector('meta[name="viewport"]').setAttribute("content", GAME_VIEWPORT); }
+    </script>
+  </head>
+  <body>
+    <div id="site">
+      <header class="top">
+        <a class="brand" href="./">GROUT BHAR DENGE</a>
+        <nav class="menu"><a href="how-to-play.html">How to play</a><a href="jobs.html">Jobs guide</a><a href="about.html">About</a></nav>
+        <a class="play" href="#play">Play now</a>
+      </header>
+      <main>
+        <section class="hero">
+          <h1>Grout Bhar Denge</h1>
+          <p class="tagline">Har gap ka ek hi ilaaj</p>
+          <p class="lead">A free browser game from India about a mistri who has one answer to every problem. Leaking bathroom tiles, a burst tyre, a broken heart, a black hole: <em>isme grout bhar denge</em>.</p>
+          <p><a class="play big" href="#play">PLAY NOW</a></p>
+          <p class="muted">Free. No download and no sign up. About 6 MB, built for a phone held upright.</p>
+          <noscript><p class="muted">The game needs JavaScript. Please turn it on in your browser to play.</p></noscript>
+        </section>
+
+        <div class="shots">
+          <figure><img src="shots/squeeze.jpg" width="360" height="544" alt="Bathroom tiles with grout squeezed into the gaps and some spilled on the tiles"><figcaption>Squeeze the grout</figcaption></figure>
+          <figure><img src="shots/sponge.jpg" width="360" height="544" alt="The same tiles after wiping, with clean filled gaps"><figcaption>Sponge the mess</figcaption></figure>
+          <figure><img src="shots/dil.jpg" width="360" height="544" alt="A broken heart with its crack filled with grout" loading="lazy"><figcaption>Fix a broken heart</figcaption></figure>
+          <figure><img src="shots/blackhole.jpg" width="360" height="544" alt="A black hole being filled with cosmic grout" loading="lazy"><figcaption>Fill a black hole</figcaption></figure>
+        </div>
+
+        <h2>What kind of game is it?</h2>
+        <p>Grout Bhar Denge is a short, silly arcade game. You are the mistri, the neighbourhood handyman, and every client turns up with a gap that needs filling. You squeeze grout into the gap with your finger, wipe the mess off with a sponge, and get paid in rupees. One job takes about a minute. The first is nine bathroom tiles. The last one worries NASA.</p>
+        <p>There is no clock and there are no lives. Two things are measured at the end of a job: how much of the gap you filled and how clean you left everything around it. Together they decide your stars and your payment, and a bad job can be retried for free as often as you like.</p>
+
+        <h2>How a job goes</h2>
+        <ol>
+          <li><strong>The complaint.</strong> A client explains the problem. The mistri has heard enough.</li>
+          <li><strong>Grout.</strong> Drag along the gap and paste comes out of the bag. The bag is not endless, so aim for the gap and not the tiles.</li>
+          <li><strong>Sponge.</strong> Wipe off whatever landed in the wrong place. Much of it is pushed into the gap, which is how a messy start gets rescued.</li>
+          <li><strong>Ho Gaya!</strong> Call the job done. Missed spots flash red, the client has an opinion, and the money arrives.</li>
+        </ol>
+        <p>The full rules, the star targets and the tips are on the <a href="how-to-play.html">How to play</a> page.</p>
+
+        <h2>Eight jobs, one solution</h2>
+        <ul class="joblist">
+          <li><strong>1. Sharma ji ka Bathroom.</strong> Nine tiles and a worried aunty. The warm-up.</li>
+          <li><strong>2. Bhaiya ki Gaadi ka Tyre.</strong> A burst tyre on the highway and no spare.</li>
+          <li><strong>3. Naani ki Chidiya.</strong> A porcelain bird with hairline cracks.</li>
+          <li><strong>4. Toota Dil.</strong> A broken heart that will not stop beating.</li>
+          <li><strong>5. Society ka Talaab.</strong> A whole pond, because of the mosquitoes.</li>
+          <li><strong>6. Dharti mein Daraar.</strong> The Earth's crust, between earthquakes.</li>
+          <li><strong>7. Riya ki Maang.</strong> A wedding, a missing box of sindoor and a shy bride.</li>
+          <li><strong>8. Black Hole.</strong> It eats light. It also eats wet grout.</li>
+        </ul>
+        <p>Every job has its own walkthrough, with what makes it hard and how to leave with three stars, in the <a href="jobs.html">jobs guide</a>.</p>
+
+        <h2>The grout shop</h2>
+        <p>Payments buy better grout. Premium White gives a bigger bag and a quarter more pay. Balti Grout comes with a nozzle wide enough for a pond. Golden Legendary doubles the pay and sparkles. Cosmic Grout is the one a black hole eats far more slowly. Only two jobs refuse to start without the right grout, the pond and the black hole. Those two always use their own, and playing each job well once earns enough for both.</p>
+
+        <h2>Good to know</h2>
+        <ul>
+          <li><strong>It is free.</strong> There is nothing to buy with real money. The game may show a short ad between jobs.</li>
+          <li><strong>Nothing to install.</strong> It runs in the browser tab on a phone or a computer.</li>
+          <li><strong>Progress stays on your device.</strong> Stars, money and grout are saved in your browser, with no account. The <a href="privacy.html">privacy policy</a> has the details.</li>
+          <li><strong>The mistri talks.</strong> The Sound button on the game's first screen mutes him.</li>
+        </ul>
+
+        <h2>Who made it</h2>
+        <p>Grout Bhar Denge is made by BytesAlchemist, in India. The first version went online on 28 November 2026. Where the idea came from, how the game is built and what has changed since are on the <a href="about.html">About</a> page.</p>
+
+        <p class="cta"><a class="play" href="#play">Isme grout bhar do</a></p>
+      </main>
+      <footer>
+        <a href="./">Home</a><a href="how-to-play.html">How to play</a><a href="jobs.html">Jobs guide</a><a href="about.html">About</a><a href="privacy.html">Privacy</a>
+        <span>&copy; 2026 BytesAlchemist</span>
+      </footer>
+    </div>
+    <div id="stage">
+      <div id="frame">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="loader">
+          <div id="logo">GROUT<br>BHAR DENGE</div>
+          <div id="bar"><div id="fill"></div></div>
+          <p id="status">Mixing the grout...</p>
+          <div id="error"></div>
+        </div>
+      </div>
+    </div>
+    <nav id="sitelinks"><a href="./">Home</a><a href="how-to-play.html">How to play</a><a href="privacy.html">Privacy</a></nav>
+    <script>
+      // Ads. Put the AdSense publisher id (the one in the meta tag above) here once the account is approved for H5 games ads; until then no ad code loads.
+      // ?ads=test shows a stand-in so the breaks can be tried without an account.
+      var AD_CLIENT = "";
+      (function () {
+        var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        var test = /[?&]ads=test(&|$)/.test(location.search) && (!AD_CLIENT || local);
+        var A = window.GroutAds = { mode: test ? 1 : (AD_CLIENT ? 2 : 0), state: 0, rewardReady: false, visible: false, log: [] };
+        function finish(ok) { A.visible = false; A.state = ok ? 1 : 2; A.log.push("done:" + (ok ? "earned" : "none")); }
+        function begin(what) { A.state = 0; A.visible = false; A.log.push(what); }
+        if (A.mode === 1) {
+          var standIn = function (reward) {
+            var frame = document.querySelector("#frame"), o = document.createElement("div"), left = reward ? 3 : 1;
+            o.id = "testad";
+            o.innerHTML = '<span class="tag">TEST AD</span><h2>' + (reward ? "Rewarded ad" : "Ad break") + '</h2>' +
+              '<p>Stand-in only. A real ad appears here once an ad account is connected.</p><button id="testad-btn"></button>';
+            frame.appendChild(o); A.visible = true;
+            var btn = o.querySelector("#testad-btn"), timer = 0;
+            function close(ok) { clearInterval(timer); o.remove(); A.cancel = null; finish(ok); }
+            A.cancel = function () { A.log.push("cancel"); close(false); };
+            function paint() {
+              if (left > 0) { btn.className = "skip"; btn.textContent = reward ? "Skip, no reward (" + left + ")" : "Close in " + left; }
+              else { btn.className = ""; btn.textContent = reward ? "Collect reward" : "Close ad"; }
+            }
+            btn.onclick = function () { if (left <= 0) close(true); else if (reward) close(false); };
+            timer = setInterval(function () { left--; paint(); }, 1000); paint();
+          };
+          A.interstitial = function (name) { begin("next:" + name); standIn(false); };
+          A.offerReward = function (name) { A.log.push("offer:" + name); A.rewardReady = true; };
+          A.showReward = function () { begin("reward"); A.rewardReady = false; standIn(true); };
+          A.sound = function (on) { A.log.push("sound:" + (on ? "on" : "off")); };
+        } else if (A.mode === 2) {
+          // Google H5 Games Ads (Ad Placement API).
+          var loaded = false, showFn = null, open = false, earned = false;
+          var tag = document.createElement("script");
+          tag.async = true; tag.crossOrigin = "anonymous";
+          tag.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(AD_CLIENT);
+          tag.setAttribute("data-ad-frequency-hint", "60s");
+          tag.onload = function () { loaded = true; };
+          document.head.appendChild(tag);
+          window.adsbygoogle = window.adsbygoogle || [];
+          var adBreak = function (o) { window.adsbygoogle.push(o); }, adConfig = adBreak;
+          adConfig({ preloadAdBreaks: "on", sound: "on" });
+          A.sound = function (on) { adConfig({ sound: on ? "on" : "off" }); };
+          A.cancel = function () { open = false; finish(false); };
+          A.interstitial = function (name) {
+            begin("next:" + name);
+            if (!loaded) return finish(false);
+            adBreak({ type: "next", name: name, beforeAd: function () { A.visible = true; },
+                      adBreakDone: function (info) { finish(!!info && info.breakStatus === "viewed"); } });
+          };
+          A.offerReward = function (name) {
+            A.log.push("offer:" + name); A.rewardReady = false; showFn = null;
+            if (!loaded) return;
+            adBreak({ type: "reward", name: name,
+                      beforeReward: function (show) { showFn = show; A.rewardReady = true; },
+                      beforeAd: function () { A.visible = true; },
+                      adDismissed: function () { earned = false; },
+                      adViewed: function () { earned = true; },
+                      adBreakDone: function () { A.rewardReady = false; showFn = null; if (open) { open = false; finish(earned); } } });
+          };
+          A.showReward = function () {
+            begin("reward"); earned = false; A.rewardReady = false;
+            if (!showFn) return finish(false);
+            open = true; var f = showFn; showFn = null; f();
+          };
+        }
+      })();
+      // Analytics. The Google Analytics measurement id; empty loads nothing. It only runs when this page is open at its own address
+      // (the canonical link above) and not inside another page's frame, so the local preview and copies stay out of the numbers,
+      // and never when the game reads a self-test or debug flag from the address (the same loose match as WebBridge.UrlFlag).
+      var GA_ID = "G-C9VMYHG7FB";
+      (function () {
+        var home = (document.querySelector('link[rel="canonical"]') || {}).href || "";
+        var here = (location.origin + location.pathname).replace(/index\.html$/, "");
+        var S = window.GroutStats = { on: !!GA_ID && here === home && window.top === window.self && !/[?&](smoke|debug)=1/.test(location.href), log: [] };
+        S.event = function (name, params) {
+          if (S.log.length < 200) S.log.push({ name: name, params: params || {} });
+          if (S.on) gtag("event", name, params || {});
+        };
+        if (!S.on) return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag("js", new Date());
+        // Google's advertising features (Google signals: age, gender and interest reports). true allows them; they only run once the
+        // Analytics property switches Google signals on. false blocks them here. The privacy page must say which (tools/check_site.py).
+        gtag("config", GA_ID, { allow_google_signals: true });
+        var tag = document.createElement("script");
+        tag.async = true; tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+        document.head.appendChild(tag);
+      })();
+      var canvas = document.querySelector("#unity-canvas");
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/b88263f7eb917d1bbc8cf2f557ab11e2.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/dd1f5494c45397984a74bcb4bd3f1319.data.unityweb",
+        frameworkUrl: buildUrl + "/4535e49ea0216164a4ca5a6ec2cc2cc1.framework.js.unityweb",
+        codeUrl: buildUrl + "/21e88df03242a871ffc1d4f8c77f5cfa.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "BytesAlchemist",
+        productName: "Grout Bhar Denge",
+        productVersion: "0.1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: function (msg, type) { if (type === "error") showError(msg); }
+      };
+      function showError(msg) {
+        var e = document.querySelector("#error"); e.style.display = "block"; e.textContent = msg;
+        document.querySelector("#status").textContent = "Something went wrong";
+      }
+      // Turns the page into the game: full screen, no scrolling or zooming, then the Unity player loads. Runs once.
+      var started = false;
+      function startGame() {
+        if (started) return;
+        started = true;
+        document.documentElement.className = "game";
+        document.querySelector('meta[name="viewport"]').setAttribute("content", GAME_VIEWPORT);
+        window.scrollTo(0, 0);
+        canvas.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (p) {
+            document.querySelector("#fill").style.width = Math.round(p * 100) + "%";
+          }).then(function (instance) {
+            window.unityInstance = instance;
+            var loader = document.querySelector("#loader"); loader.style.opacity = 0;
+            document.body.classList.add("playing");
+            setTimeout(function () { loader.style.display = "none"; }, 450);
+          }).catch(showError);
+        };
+        script.onerror = function () { showError("Could not load the game files."); };
+        document.body.appendChild(script);
+      }
+      // Play puts #play in the address, so Back returns to the site, a reload stays in the game, and a copied link opens the game.
+      window.addEventListener("hashchange", function () {
+        if (location.hash === "#play") startGame();
+        else if (started) location.reload();
+      });
+      if (PLAY) startGame();
+      else window.addEventListener("load", function () {
+        // While the visitor reads, hint the browser to fetch the game files when it is idle, so Play starts quickly. The browser decides
+        // (Safari ignores the hint); never on a data-saver connection or one the browser rates slower than 4g.
+        setTimeout(function () {
+          var c = navigator.connection;
+          if (started || (c && (c.saveData || (c.effectiveType && c.effectiveType !== "4g")))) return;
+          [loaderUrl, config.frameworkUrl, config.codeUrl, config.dataUrl].forEach(function (u) {
+            if (!u) return;
+            var hint = document.createElement("link");
+            hint.rel = "prefetch"; hint.href = u;
+            document.head.appendChild(hint);
+          });
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>
